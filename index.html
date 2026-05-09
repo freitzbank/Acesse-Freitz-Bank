@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freitz Bank | Login</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="fb-bg"><span></span><span></span><span></span><span></span></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="login-page">
+    <section class="auth-card">
+      <div class="logo-area">
+        <img src="logo freitz bank BRANCO .png" class="brand-logo" alt="Freitz Bank">
+        <span class="system-tag"><i class="fa-solid fa-shield-halved"></i>Gerenciador de Gastos</span>
+      </div>
+
+      <div id="authBox" class="auth-box">
+        <div class="tabs">
+          <button id="tabLogin" class="active" type="button"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+          <button id="tabCadastro" type="button"><i class="fa-solid fa-user-plus"></i> Criar conta</button>
+        </div>
+
+        <form id="loginForm" class="auth-form active">
+          <h1>Acessar Freitz Bank</h1>
+          <p>Entre no seu painel financeiro privado usando seu login <b>@bank.com</b>.</p>
+
+          <label>Usuário ou email
+            <input id="loginEmail" type="text" placeholder="seunome@bank.com" required>
+          </label>
+
+          <label>Senha
+            <input id="loginSenha" type="password" placeholder="Sua senha" required>
+          </label>
+
+          <label class="check"><input id="lembrarAcesso" type="checkbox"> Lembrar acesso neste dispositivo</label>
+
+          <button id="btnLogin" class="primary-btn" type="submit"><i class="fa-solid fa-vault"></i> Entrar no painel</button>
+        </form>
+
+        <form id="cadastroForm" class="auth-form wizard-form">
+          <div class="steps">
+            <span class="step-dot active">1</span><span class="step-dot">2</span><span class="step-dot">3</span><span class="step-dot">4</span><span class="step-dot">5</span>
+          </div>
+
+          <div class="wizard-step active" data-step="0">
+            <h1>Dados pessoais</h1>
+            <p>Primeiro vamos identificar sua conta no Freitz Bank.</p>
+            <label>Nome completo<input id="cadNome" type="text" placeholder="Ex: Diego Francisco" required></label>
+            <label>Cidade<input id="cadCidade" type="text" placeholder="Ex: Assú - RN" required></label>
+          </div>
+
+          <div class="wizard-step" data-step="1">
+            <h1>Seu login bancário</h1>
+            <p>Digite um usuário simples. O sistema vai gerar seu acesso automaticamente.</p>
+            <label>Usuário<input id="cadUsuario" type="text" placeholder="Ex: diegofreitz" required></label>
+            <div class="login-preview"><i class="fa-solid fa-at"></i><strong id="emailPreview">usuario@bank.com</strong></div>
+          </div>
+
+          <div class="wizard-step" data-step="2">
+            <h1>Senha segura</h1>
+            <p>Sua senha será enviada em hash SHA-256 para o cadastro principal.</p>
+            <label>Senha<input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" required></label>
+            <label>Confirmar senha<input id="cadSenha2" type="password" placeholder="Digite novamente" required></label>
+          </div>
+
+          <div class="wizard-step" data-step="3">
+            <h1>Contato</h1>
+            <p>Esse dado fica apenas no cadastro básico da sua conta.</p>
+            <label>Telefone<input id="cadTelefone" type="text" placeholder="(00) 00000-0000" required></label>
+          </div>
+
+          <div class="wizard-step tutorial" data-step="4">
+            <h1>Planilha privada</h1>
+            <p>Seu painel só libera depois que o Apps Script da sua própria planilha conectar.</p>
+
+            <div class="tutorial-box">
+              <article><b>1</b><span>Crie uma planilha nova no Google Sheets.</span></article>
+              <article><b>2</b><span>Abra <strong>Extensões &gt; Apps Script</strong>.</span></article>
+              <article><b>3</b><span>Apague o código padrão e cole o código privado.</span></article>
+              <article><b>4</b><span>Clique em <strong>Implantar &gt; Nova implantação</strong>.</span></article>
+              <article><b>5</b><span>Tipo: <strong>App da Web</strong>. Executar como: <strong>Eu</strong>.</span></article>
+              <article><b>6</b><span>Acesso: <strong>Qualquer pessoa</strong>. Copie o link <strong>/exec</strong>.</span></article>
+            </div>
+
+            <button id="copyPrivateScript" class="ghost-btn full" type="button"><i class="fa-solid fa-copy"></i> Copiar código do Apps Script privado</button>
+            <label>Link /exec privado<input id="cadExecUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+            <button id="testExecBtn" class="ghost-btn full" type="button"><i class="fa-solid fa-plug-circle-check"></i> Testar conexão privada</button>
+            <div id="execStatus" class="exec-status"><i class="fa-solid fa-circle-info"></i> Aguardando teste do Apps Script privado.</div>
+          </div>
+
+          <div class="wizard-actions">
+            <button id="prevStep" class="ghost-btn" type="button"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+            <button id="nextStep" class="primary-btn" type="button">Próximo <i class="fa-solid fa-arrow-right"></i></button>
+            <button id="finishCadastro" class="primary-btn hide" type="submit"><i class="fa-solid fa-user-check"></i> Criar conta e entrar</button>
+          </div>
+        </form>
+      </div>
+
+      <section id="successScreen" class="success-screen">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h1>Parabéns!</h1>
+        <p>Sua conta foi criada e sua planilha privada já está conectada.</p>
+        <strong>Bem-vindo ao Freitz Bank. Agora você já pode gerenciar seus gastos. TMJ!</strong>
+        <div class="mini-loading"><span></span></div>
+        <small>Abrindo seu painel automaticamente...</small>
+      </section>
+    </section>
+  </main>
+
+  <div id="notifyArea" class="notify-area"></div>
+  <script src="script.js"></script>
+</body>
+</html>

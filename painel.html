@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Freitz Bank | Controle de Gastos</title>
+
+  <link rel="stylesheet" href="painel.css">
+
+  <!-- Ícones profissionais -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- FUNDO -->
+  <div class="app-bg"></div>
+
+  <!-- SONS DO SISTEMA -->
+  <audio id="soundAlert" src="erro.mp3" preload="auto"></audio>
+  <audio id="soundSuccess" src="principal.mp3" preload="auto"></audio>
+  <audio id="soundLimit" src="principal.mp3" preload="auto"></audio>
+  <audio id="soundBill" src="sucesso.mp3" preload="auto"></audio>
+  <audio id="soundSave" src="dinheiro.mp3" preload="auto"></audio>
+
+  <!-- TELA DE CARREGAMENTO -->
+  <section id="loadingScreen" class="loading-screen">
+    <div class="loading-content">
+
+      <img id="loadingLogo" class="loading-logo-img" src="logo freitz bank AZUL.png" alt="Logo do sistema">
+
+      <h1>Bem-vindo</h1>
+
+      <p id="loadingPhrase">
+        Organizando seu controle financeiro...
+      </p>
+
+      <div class="loading-progress">
+        <span></span>
+      </div>
+
+      <small>Preparando seu painel</small>
+
+    </div>
+  </section>
+
+  <!-- NOTIFICAÇÕES FLUTUANTES -->
+  <div id="notifyArea" class="notify-area"></div>
+
+  <main class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="profile">
+
+        <div class="system-mini-logo">
+  <img src="logo freitz bank BRANCO .png" alt="Freitz Bank">
+</div>
+
+        <div class="profile-logo-box">
+          <img id="profileLogo" src="https://i.imgur.com/6VBx3io.png" alt="Logo do painel">
+        </div>
+
+        <h3 id="profileName">Carregando...</h3>
+        <p id="profileCity">Controle financeiro</p>
+
+        <div class="dev-badge">
+          <i class="fa-solid fa-code"></i>
+          Desenvolvido por devfreitz
+        </div>
+
+      </div>
+
+      <nav class="menu">
+
+        <button class="menu-btn active" data-page="dashboard" type="button">
+          <i class="fa-solid fa-chart-line"></i>
+          Dashboard
+        </button>
+
+        <button class="menu-btn" data-page="gastos" type="button">
+          <i class="fa-solid fa-bolt"></i>
+          Gasto diário
+        </button>
+
+        <button class="menu-btn" data-page="contas" type="button">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          Conta a pagar
+        </button>
+
+        <button class="menu-btn" data-page="contasFixas" type="button">
+          <i class="fa-solid fa-repeat"></i>
+          Contas fixas
+        </button>
+
+        <button class="menu-btn" data-page="registrarFatura" type="button">
+          <i class="fa-solid fa-credit-card"></i>
+          Registrar fatura
+        </button>
+
+        <button class="menu-btn" data-page="faturasDevendo" type="button">
+          <i class="fa-solid fa-building-columns"></i>
+          Faturas devendo
+        </button>
+
+        <button class="menu-btn" data-page="historicoPendente" type="button">
+          <i class="fa-solid fa-hourglass-half"></i>
+          Falta pagar
+        </button>
+
+        <button class="menu-btn" data-page="historicoPago" type="button">
+          <i class="fa-solid fa-circle-check"></i>
+          Já pago
+        </button>
+
+        <button class="menu-btn" data-page="fechamentoMes" type="button">
+          <i class="fa-solid fa-calendar-check"></i>
+          Finalizar mês
+        </button>
+
+        <button class="menu-btn" data-page="config" type="button">
+          <i class="fa-solid fa-gear"></i>
+          Configurações
+        </button>
+
+      </nav>
+
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <section class="content">
+
+      <header class="topbar">
+
+        <div>
+          <span class="top-label">
+            <i class="fa-solid fa-shield-halved"></i>
+            Controle financeiro pessoal
+          </span>
+
+          <h1>Painel financeiro</h1>
+          <p id="todayText">Carregando painel...</p>
+        </div>
+
+        <div class="top-actions">
+          <button id="refreshBtn" class="main-btn action-lock" type="button">
+            <i class="fa-solid fa-rotate"></i>
+            Atualizar
+          </button>
+
+          <button id="logoutBtn" class="main-btn logout-btn" type="button">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Sair
+          </button>
+        </div>
+
+      </header>
+
+      <!-- ALERTAS FIXOS -->
+      <section id="alertsBox" class="alerts-box"></section>
+
+      <!-- ALERTA GRANDE DE LIMITE -->
+      <section id="limitDangerBox" class="limit-danger-box">
+        <div>
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <article>
+          <span>Limite ultrapassado</span>
+          <h2>Você passou do limite mensal configurado</h2>
+          <p>Revise seus gastos para evitar descontrole financeiro.</p>
+        </article>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="page active">
+
+        <div class="mobile-hint">
+          <i class="fa-solid fa-hand-point-right"></i>
+          No celular, deslize os cards para o lado.
+        </div>
+
+        <div class="cards-grid">
+
+          <article class="metric-card green">
+            <i class="fa-solid fa-money-bill-wave"></i>
+            <span>Renda mensal</span>
+            <strong id="rendaMensal">R$ 0,00</strong>
+          </article>
+
+          <article class="metric-card red">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+            <span>Total de gastos</span>
+            <strong id="totalGastos">R$ 0,00</strong>
+          </article>
+
+          <article class="metric-card blue">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span>Saldo previsto</span>
+            <strong id="saldoPrevisto">R$ 0,00</strong>
+          </article>
+
+          <article class="metric-card yellow">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Limite mensal</span>
+            <strong id="limiteMensal">R$ 0,00</strong>
+          </article>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+          <div class="panel big-panel">
+            <h2>
+              <i class="fa-solid fa-gauge-high"></i>
+              Uso do limite
+            </h2>
+
+            <p>Acompanhe quanto do seu limite mensal já foi usado.</p>
+
+            <div class="progress-area">
+              <div class="progress-bar">
+                <span id="limitBar"></span>
+              </div>
+
+              <strong id="limitText">0% do limite usado</strong>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-list-check"></i>
+              Resumo rápido
+            </h2>
+
+            <div class="quick-stats">
+
+              <div>
+                <i class="fa-solid fa-receipt"></i>
+                <span>Registros</span>
+                <strong id="totalRegistros">0</strong>
+              </div>
+
+              <div>
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Falta pagar</span>
+                <strong id="contasPendentes">0</strong>
+              </div>
+
+              <div>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Vencidos</span>
+                <strong id="contasVencidas">0</strong>
+              </div>
+
+              <div>
+                <i class="fa-solid fa-credit-card"></i>
+                <span>Faturas abertas</span>
+                <strong id="faturasPendentes">0</strong>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <div class="payment-grid">
+
+          <div class="payment-card">
+            <i class="fa-brands fa-pix"></i>
+            <span>Pix</span>
+            <strong id="gastosPix">R$ 0,00</strong>
+          </div>
+
+          <div class="payment-card">
+            <i class="fa-solid fa-money-bill"></i>
+            <span>Dinheiro</span>
+            <strong id="gastosDinheiro">R$ 0,00</strong>
+          </div>
+
+          <div class="payment-card">
+            <i class="fa-solid fa-building-columns"></i>
+            <span>Débito</span>
+            <strong id="gastosDebito">R$ 0,00</strong>
+          </div>
+
+          <div class="payment-card">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Crédito</span>
+            <strong id="gastosCredito">R$ 0,00</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- GASTO DIÁRIO -->
+      <section id="gastos" class="page">
+
+        <div class="form-panel">
+
+          <h2>
+            <i class="fa-solid fa-bolt"></i>
+            Gasto diário
+          </h2>
+
+          <p>
+            Use para compras pequenas do dia a dia. Ao finalizar o mês, esses gastos são arquivados e o mês começa limpo.
+          </p>
+
+          <form id="gastoForm">
+
+            <div class="quick-buttons">
+
+              <button type="button" class="quick-category" data-cat="Alimentação">
+                <i class="fa-solid fa-utensils"></i>
+                Alimentação
+              </button>
+
+              <button type="button" class="quick-category" data-cat="Transporte">
+                <i class="fa-solid fa-car"></i>
+                Transporte
+              </button>
+
+              <button type="button" class="quick-category" data-cat="Mercado">
+                <i class="fa-solid fa-basket-shopping"></i>
+                Mercado
+              </button>
+
+              <button type="button" class="quick-category" data-cat="Lazer">
+                <i class="fa-solid fa-gamepad"></i>
+                Lazer
+              </button>
+
+              <button type="button" class="quick-category" data-cat="Saúde">
+                <i class="fa-solid fa-heart-pulse"></i>
+                Saúde
+              </button>
+
+              <button type="button" class="quick-category" data-cat="Casa">
+                <i class="fa-solid fa-house"></i>
+                Casa
+              </button>
+
+            </div>
+
+            <div class="form-grid">
+
+              <input id="gastoCategoria" type="text" placeholder="Categoria. Ex: Alimentação" required>
+
+              <input id="gastoDescricao" type="text" placeholder="Descrição. Ex: Lanche" required>
+
+              <select id="gastoForma" required>
+                <option value="">Forma de pagamento</option>
+                <option value="pix">Pix</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="debito">Débito</option>
+                <option value="credito">Crédito</option>
+              </select>
+
+              <input id="gastoValor" type="number" step="0.01" placeholder="Valor" required>
+
+              <input id="gastoData" type="date" required>
+
+              <input id="gastoObs" type="text" placeholder="Observação opcional">
+
+            </div>
+
+            <button id="btnSalvarGasto" class="main-btn action-lock" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Salvar gasto diário
+            </button>
+
+          </form>
+
+        </div>
+
+      </section>
+
+      <!-- CONTAS -->
+      <section id="contas" class="page">
+
+        <div class="form-panel">
+
+          <h2>
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            Conta a pagar
+          </h2>
+
+          <p>
+            Cadastre contas com vencimento. O sistema avisa quando estiver perto do prazo.
+          </p>
+
+          <form id="contaForm">
+
+            <div class="form-grid">
+
+              <input id="contaCategoria" type="text" placeholder="Categoria. Ex: Internet" required>
+
+              <input id="contaDescricao" type="text" placeholder="Descrição. Ex: Wi-Fi de casa" required>
+
+              <select id="contaForma">
+                <option value="boleto/pix">Boleto/Pix</option>
+                <option value="pix">Pix</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="debito">Débito</option>
+                <option value="credito">Crédito</option>
+              </select>
+
+              <input id="contaValor" type="number" step="0.01" placeholder="Valor" required>
+
+              <input id="contaVencimento" type="date" required>
+
+              <input id="contaObs" type="text" placeholder="Observação opcional">
+
+            </div>
+
+            <button id="btnSalvarConta" class="main-btn action-lock" type="submit">
+              <i class="fa-solid fa-calendar-check"></i>
+              Salvar conta
+            </button>
+
+          </form>
+
+        </div>
+
+      </section>
+
+      <!-- CONTAS FIXAS -->
+      <section id="contasFixas" class="page">
+
+        <div class="form-panel">
+
+          <h2>
+            <i class="fa-solid fa-repeat"></i>
+            Contas fixas mensais
+          </h2>
+
+          <p>
+            Cadastre contas que se repetem todo mês, como internet, aluguel, energia ou assinatura.
+          </p>
+
+          <form id="fixaForm">
+
+            <div class="form-grid">
+
+              <input id="fixaCategoria" type="text" placeholder="Categoria. Ex: Internet" required>
+
+              <input id="fixaDescricao" type="text" placeholder="Descrição. Ex: Wi-Fi" required>
+
+              <input id="fixaValor" type="number" step="0.01" placeholder="Valor" required>
+
+              <input id="fixaDia" type="number" min="1" max="31" placeholder="Dia do vencimento" required>
+
+              <select id="fixaForma">
+                <option value="boleto/pix">Boleto/Pix</option>
+                <option value="pix">Pix</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="debito">Débito</option>
+                <option value="credito">Crédito</option>
+              </select>
+
+              <input id="fixaObs" type="text" placeholder="Observação opcional">
+
+            </div>
+
+            <button id="btnSalvarFixa" class="main-btn action-lock" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Salvar conta fixa
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="panel mt-panel">
+
+          <h2>
+            <i class="fa-solid fa-list"></i>
+            Contas fixas cadastradas
+          </h2>
+
+          <div id="contasFixasList" class="list-area"></div>
+
+        </div>
+
+      </section>
+
+      <!-- REGISTRAR FATURA -->
+      <section id="registrarFatura" class="page">
+
+        <div class="form-panel">
+
+          <h2>
+            <i class="fa-solid fa-credit-card"></i>
+            Registrar fatura
+          </h2>
+
+          <p>
+            Cadastre faturas de banco ou cartão para controlar vencimento e pagamento.
+          </p>
+
+          <form id="faturaForm">
+
+            <div class="form-grid">
+
+              <input id="faturaBanco" type="text" placeholder="Banco. Ex: Nubank" required>
+
+              <input id="faturaCartao" type="text" placeholder="Cartão. Ex: Crédito principal" required>
+
+              <input id="faturaValor" type="number" step="0.01" placeholder="Valor da fatura" required>
+
+              <input id="faturaVencimento" type="date" required>
+
+              <input id="faturaObs" type="text" placeholder="Observação opcional">
+
+            </div>
+
+            <button id="btnSalvarFatura" class="main-btn action-lock" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Salvar fatura
+            </button>
+
+          </form>
+
+        </div>
+
+      </section>
+
+      <!-- FATURAS DEVENDO -->
+      <section id="faturasDevendo" class="page">
+
+        <div class="panel">
+
+          <h2>
+            <i class="fa-solid fa-building-columns"></i>
+            Faturas devendo
+          </h2>
+
+          <p>
+            Aqui aparecem somente as faturas que ainda estão pendentes ou vencidas.
+          </p>
+
+          <div id="faturasDevendoList" class="list-area"></div>
+
+        </div>
+
+      </section>
+
+      <!-- HISTÓRICO PENDENTE -->
+      <section id="historicoPendente" class="page">
+
+        <div class="history-grid">
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-hourglass-half"></i>
+              Falta pagar
+            </h2>
+
+            <p>Contas, faturas e registros que ainda estão pendentes.</p>
+
+            <div id="pendentesList" class="list-area"></div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-calendar-days"></i>
+              Próximos vencimentos
+            </h2>
+
+            <p>Itens que vencem nos próximos dias.</p>
+
+            <div id="proximosList" class="list-area"></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- HISTÓRICO PAGO -->
+      <section id="historicoPago" class="page">
+
+        <div class="history-grid">
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-circle-check"></i>
+              Já pago
+            </h2>
+
+            <p>Registros marcados como pagos.</p>
+
+            <div id="pagosList" class="list-area"></div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-box-archive"></i>
+              Meses finalizados
+            </h2>
+
+            <p>Resumo de fechamentos mensais.</p>
+
+            <div id="mesesFinalizadosList" class="list-area"></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- HISTÓRICO GERAL -->
+      <section id="historico" class="page">
+
+        <div class="history-grid">
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-list"></i>
+              Gastos e contas
+            </h2>
+
+            <div id="gastosList" class="list-area"></div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <i class="fa-solid fa-credit-card"></i>
+              Todas as faturas
+            </h2>
+
+            <div id="faturasList" class="list-area"></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- FINALIZAR MÊS -->
+      <section id="fechamentoMes" class="page">
+
+        <div class="form-panel month-close-panel">
+
+          <h2>
+            <i class="fa-solid fa-calendar-check"></i>
+            Finalizar mês
+          </h2>
+
+          <p>
+            Ao finalizar o mês, os gastos diários são arquivados, o mês atual fica limpo e as contas fixas continuam prontas para o próximo mês.
+          </p>
+
+          <div class="close-month-grid">
+
+            <div class="close-card">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Gastos diários</span>
+              <strong id="fecharGastosDiarios">0</strong>
+              <small>Serão arquivados</small>
+            </div>
+
+            <div class="close-card">
+              <i class="fa-solid fa-repeat"></i>
+              <span>Contas fixas</span>
+              <strong id="fecharContasFixas">0</strong>
+              <small>Continuam no próximo mês</small>
+            </div>
+
+            <div class="close-card">
+              <i class="fa-solid fa-credit-card"></i>
+              <span>Pendências</span>
+              <strong id="fecharPendencias">0</strong>
+              <small>Continuam abertas</small>
+            </div>
+
+          </div>
+
+          <button id="btnFinalizarMes" class="main-btn action-lock" type="button">
+            <i class="fa-solid fa-lock"></i>
+            Finalizar mês atual
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- CONFIGURAÇÕES -->
+      <section id="config" class="page">
+
+        <div class="form-panel">
+
+          <h2>
+            <i class="fa-solid fa-user-gear"></i>
+            Configurações do painel
+          </h2>
+
+          <p>
+            Edite seus dados, logo/marca, renda, limite mensal e tema.
+          </p>
+
+          <form id="configForm">
+
+            <div class="form-grid">
+
+              <input id="configNome" type="text" placeholder="Nome do usuário ou sistema">
+
+              <input id="configFoto" type="url" placeholder="Link público da foto do Google Drive">
+
+              <input id="configEmail" type="email" placeholder="Email">
+
+              <input id="configTelefone" type="text" placeholder="Telefone">
+
+              <input id="configCidade" type="text" placeholder="Cidade">
+
+              <select id="configTema">
+                <option value="azul">Tema Azul Banco</option>
+                <option value="roxo">Tema Roxo Premium</option>
+                <option value="verde">Tema Verde Investimento</option>
+                <option value="dark">Tema Dark Executivo</option>
+              </select>
+
+              <input id="configRenda" type="number" step="0.01" placeholder="Renda mensal">
+
+              <input id="configLimite" type="number" step="0.01" placeholder="Limite mensal de gastos">
+
+            </div>
+
+            <div class="photo-preview-box">
+              <div>
+                <span>Pré-visualização da foto de perfil</span>
+                <small>
+                  Cole o link público da imagem do Google Drive.
+                </small>
+                <button id="btnTutorialFoto" class="mini-help-btn" type="button">
+                  <i class="fa-solid fa-circle-question"></i> Como adicionar foto pelo Drive
+                </button>
+              </div>
+
+              <img id="configPhotoPreview" src="https://i.imgur.com/6VBx3io.png" alt="Prévia da logo">
+            </div>
+
+            <button id="btnSalvarConfig" class="main-btn action-lock" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Salvar configurações
+            </button>
+
+          </form>
+
+          <div class="danger-zone">
+            <h3>
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              Área de risco
+            </h3>
+
+            <p>
+              Use apenas se quiser limpar todos os registros salvos.
+            </p>
+
+            
+
+          <div class="private-api-box">
+            <h3><i class="fa-solid fa-lock"></i> Apps Script privado vinculado</h3>
+            <p>Este painel usa somente o link <b>/exec</b> salvo na sua conta. Se trocar a planilha, publique o novo Apps Script e cole o novo link aqui.</p>
+            <div class="form-grid">
+              <input id="configExecUrl" type="url" placeholder="Cole aqui o link /exec do seu Apps Script privado">
+            </div>
+            <button id="btnSalvarExecUrl" class="main-btn" type="button">
+              <i class="fa-solid fa-link"></i> Atualizar vínculo privado
+            </button>
+          </div>
+
+            <button id="clearAllBtn" class="danger-btn action-lock" type="button">
+              <i class="fa-solid fa-trash"></i>
+              Limpar todos os registros
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+      <footer class="footer">
+        <span>
+          <i class="fa-brands fa-html5"></i>
+          Painel financeiro
+        </span>
+
+        <p>
+          Controle de gastos — Desenvolvido por <strong>devfreitz</strong>
+        </p>
+      </footer>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST SIMPLES -->
+  <div id="toast" class="toast"></div>
+
+  <script src="painel.js"></script>
+
+  <div id="fotoTutorialModal" class="tutorial-modal">
+    <div class="tutorial-card">
+      <button id="closeFotoTutorial" class="tutorial-close" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <span class="tutorial-tag"><i class="fa-brands fa-google-drive"></i> Foto pelo Google Drive</span>
+      <h2>Como adicionar sua foto de perfil</h2>
+      <ol>
+        <li>Abra o Google Drive e envie sua imagem em PNG ou JPG.</li>
+        <li>Clique com o botão direito na imagem e escolha <b>Compartilhar</b>.</li>
+        <li>Em acesso geral, mude para <b>Qualquer pessoa com o link</b>.</li>
+        <li>Copie o link da imagem.</li>
+        <li>Cole o link no campo <b>Link público da foto do Google Drive</b>.</li>
+        <li>Clique em <b>Salvar configurações</b>.</li>
+      </ol>
+      <p>O Freitz Bank converte automaticamente vários links do Drive para pré-visualizar a imagem no painel.</p>
+    </div>
+  </div>
+
+</body>
+</html>
